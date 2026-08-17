@@ -1,0 +1,22 @@
+# --- Seguridad crítica: credenciales NUNCA se suben a GitHub ---
+# config.js del POS contiene la SERVICE_ROLE key (secreta). NO subir.
+# supabase-client.js del Store usa solo la ANON key (publica por diseno,
+# RLS protege los datos) — SI se sube porque Vercel lo necesita para deploy.
+apps/pos/js/config.js
+
+# --- Variables de entorno ---
+.env
+.env.local
+.env.production.local
+.env.test.local
+
+# --- Dependencias ---
+node_modules/
+dist/
+build/
+
+# --- Archivos de sistema ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
