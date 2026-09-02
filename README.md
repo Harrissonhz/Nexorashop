@@ -22,12 +22,15 @@ Sistema de comercio electronico para **Nexorashop**: Punto de Venta (POS) + Tien
 ### 1. Supabase — Base de datos
 
 1. Crear proyecto en https://supabase.com
-2. Abrir **SQL Editor** y ejecutar en orden:
+2. Abrir **SQL Editor** y ejecutar en orden (¡el orden importa!):
    - `supabase/01-bootstrap.sql` (extensiones requeridas: unaccent)
    - `supabase/02-schema.sql` (35 tablas, RLS, indices, seeds de canales de venta)
    - `supabase/03-seed-permisos.sql` (roles Administrador/Vendedor y permisos)
    - `supabase/04-seed-store-grants.sql` (grants RLS para checkout anonimo del Store)
+   - `supabase/06-rpcs-ventas.sql` (**OBLIGATORIO** — tabla `pos_consecutivos` + RPCs `generar_consecutivo`/`actualizar_finanzas_mensuales`; sin esto ventas falla con `404 PGRST202` — bug NexoraShop 2026-05)
    - `supabase/05-timezone.sql` (zona horaria America/Bogota)
+
+   > **Atajo:** ejecutar `supabase/01-bootstrap.sql` completo — ya orquesta los 6 pasos en orden. Verificar al final con `select public.generar_consecutivo('VENTA','KBT');` (debe devolver `KBT-YYYY-00001`).
 3. Crear el usuario administrador:
    - Dashboard → Authentication → Users → **Add user** (email + password + confirm)
    - Ejecutar la parte del bloque 2 de `supabase/90-setup-cliente.sql` con el UUID generado

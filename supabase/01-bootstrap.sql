@@ -45,7 +45,33 @@ create extension if not exists unaccent;
 
 
 -- ============================================================
+-- PASO 4: RPCs criticos para POS (ventas) — OBLIGATORIO
+-- Archivo: 06-rpcs-ventas.sql
+-- Contenido: tabla pos_consecutivos + RPC generar_consecutivo(text,text)
+--            + RPC actualizar_finanzas_mensuales(int,int,numeric,numeric,numeric,numeric)
+--            Grants execute para authenticated/service_role, RLS
+-- Importancia: SIN ESTE PASO ventas.js:635 falla con 404 PGRST202
+--            "Could not find function generar_consecutivo" y bloquea
+--            TODAS las ventas POS. Patch agregado tras bug NexoraShop (2026-05).
+--            Es idempotente y debe ejecutarse SIEMPRE en fresh deploy.
+-- ============================================================
+-- >> Ejecutar 06-rpcs-ventas.sql a continuacion
+--    Verificacion: select public.generar_consecutivo('VENTA','KBT');
+
+
+-- ============================================================
+-- PASO 5: Zona horaria Colombia (opcional pero recomendado)
+-- Archivo: 05-timezone.sql
+-- Contenido: ALTER DATABASE postgres SET timezone = 'America/Bogota'
+-- ============================================================
+-- >> Ejecutar 05-timezone.sql si aplica
+
+
+-- ============================================================
 -- FIN: Base de datos 100% operativa
 -- Siguiente paso: Poblar datos desde plan de migracion
 --   ArchivosInformativos/MigracionDB/01-plan-migracion.md
+-- NOTA FUTUROS CLIENTES: Al clonar el template Kubit para un nuevo
+-- cliente, copiar TAMBIEN 06-rpcs-ventas.sql. Olvidarlo rompe ventas.
+-- Ver DOCUMENTACION/CHECKLIST-DEPLOY-CLIENTE.md
 -- ============================================================
